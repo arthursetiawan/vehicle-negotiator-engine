@@ -58,6 +58,10 @@ class NegotiationAudit(BaseModel):
     dealer_invoice_floor: float
     target_counter_otd: float
     projected_customer_savings: float
+    savings_summary: str = Field(
+        ...,
+        description="Plain-language customer hook; always includes a synthetic/demo disclaimer.",
+    )
     dealer_acceptance_probability: float = Field(..., ge=0.0, le=1.0)
     tactical_action_plan: List[str]
     anti_deflection_email: str

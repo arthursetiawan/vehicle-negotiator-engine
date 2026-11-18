@@ -28,6 +28,9 @@ def test_audit_endpoint_with_worksheet():
     body = response.json()
     assert body["total_junk_fees"] > 0
     assert body["target_counter_otd"] >= body["dealer_invoice_floor"]
+    assert "savings_summary" in body
+    assert "synthetic" in body["savings_summary"].lower()
+    assert body["projected_customer_savings"] >= 0
 
 
 def test_parse_and_audit_text_blob():
@@ -47,3 +50,5 @@ def test_parse_and_audit_text_blob():
     body = response.json()
     assert body["dealer_invoice_floor"] > 0
     assert "anti_deflection_email" in body
+    assert "savings_summary" in body
+    assert "illustrative" in body["savings_summary"].lower()

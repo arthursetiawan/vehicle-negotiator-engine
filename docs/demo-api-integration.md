@@ -37,9 +37,10 @@ Map response fields into the demo UI:
 
 | `NegotiationAudit` field | Demo slot |
 |--------------------------|-----------|
+| `savings_summary` | **Hero blurb** — plain-language hook + synthetic disclaimer |
 | `total_junk_fees` | “Removable fees” callout |
 | `target_counter_otd` | Counter OTD hero number |
-| `projected_customer_savings` | Savings vs dealer `quoted_otd` |
+| `projected_customer_savings` | Savings vs dealer `quoted_otd` (numeric) |
 | `dealer_acceptance_probability` | Gauge / tooltip |
 | `anti_deflection_email` | “Copy email” panel |
 | `audited_fees[]` | Line-item table (show `recommended_amount`) |

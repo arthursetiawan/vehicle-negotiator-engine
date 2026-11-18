@@ -17,6 +17,7 @@ from core.fee_auditor import (
     gov_fees_total,
     total_junk_fees,
 )
+from core.savings_summary import build_savings_summary
 from core.script_generator import generate_anti_deflection_email, generate_tactical_plan
 from core.statutory_rules import estimate_tax
 
@@ -154,11 +155,21 @@ def run_full_audit(
     if result.total_junk_fees > 0:
         notes.append(f"Identified ${result.total_junk_fees:,.2f} in junk / excess fees.")
 
+    summary = build_savings_summary(
+        vehicle_label=label,
+        state=worksheet.state,
+        quoted_otd=worksheet.quoted_otd,
+        total_junk_fees=result.total_junk_fees,
+        target_counter_otd=result.target_counter_otd,
+        projected_savings=savings,
+    )
+
     return NegotiationAudit(
         total_junk_fees=result.total_junk_fees,
         dealer_invoice_floor=result.floor_price,
         target_counter_otd=result.target_counter_otd,
         projected_customer_savings=savings,
+        savings_summary=summary,
         dealer_acceptance_probability=result.acceptance,
         tactical_action_plan=plan,
         anti_deflection_email=email,

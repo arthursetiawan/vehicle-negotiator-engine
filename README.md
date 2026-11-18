@@ -21,6 +21,18 @@ Ingest dirty dealer worksheets, fuzzy-classify junk fees vs mandatory government
 
 ---
 
+## Business outcome (iter 2)
+
+Buyers overpay opaque **junk fees** on dealer worksheets. This engine:
+
+1. **Classifies** add-ons vs statutory doc/gov lines ([EDA](reports/eda_summary.md), [problem brief](docs/problem.md)).
+2. **Quantifies** removable dollars and clamps a counter OTD above an estimated invoice floor.
+3. **Speaks customer language** via `savings_summary` on every audit response—ready for the [YourNextCar demo](docs/demo-api-integration.md) paste-text hook.
+
+On the canonical CA Camry fixture, the API typically surfaces **~$2,890** in junk fees and a positive **`projected_customer_savings`** vs quoted OTD (run `pytest -q` or `POST /parse-and-audit` locally). Figures are **synthetic**; see [data/README.md](data/README.md).
+
+---
+
 ## Layout
 
 ```text
@@ -38,7 +50,14 @@ app/
 web/
   streamlit_app.py       # minimal audit portal
 docs/
+  problem.md               # customer pain + success metrics
   demo-api-integration.md  # how YourNextCar demo can call the API
+data/
+  README.md                # synthetic schema + EDA command
+scripts/
+  eda_synthetic_fees.py    # fee distribution EDA → reports/
+reports/
+  eda_summary.md           # committed EDA output (regen via script)
 tests/
   test_fee_auditor.py
   test_guardrails.py

@@ -119,3 +119,5 @@ def test_counter_obeys_invoice_floor_never_loss_leader():
     assert audit.dealer_invoice_floor == floor
     assert audit.target_counter_otd >= floor
     assert audit.total_junk_fees == 1995.0 + 895.0 + 4500.0 + 796.0
+    assert audit.savings_summary
+    assert "synthetic" in audit.savings_summary.lower()

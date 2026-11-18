@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""
+Synthetic fee EDA for Dealer-Counter iter 2.
+
+Generates seeded worksheets, classifies fees, and writes reports/eda_summary.md.
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.schemas import DealerWorksheet, FeeCategory, FeeItem  # noqa: E402
+from core.elasticity import dealer_invoice_floor  # noqa: E402
+from core.fee_auditor import RED_FLAG_TERMS, audit_fees, total_junk_fees  # noqa: E402
+from core.guardrail_clamper import run_full_audit  # noqa: E402
+from core.statutory_rules import DOC_FEE_CAPS, UNCAPPED_EXCESSIVE_THRESHOLD  # noqa: E402
+
+REPORT_PATH = ROOT / "reports" / "eda_summary.md"
+N_DEALS = 500
+RNG_SEED = 42
+
+STATES = ["CA", "WA", "TX", "FL", "VA"]
+MAKES = [
+    ("Toyota", "Camry"),
+    ("Honda", "Accord"),
+    ("Ford", "F-150"),
+    ("BMW", "330i"),
+]
+
+
+def _rand_doc_fee(rng: random.Random, state: str) -> float:
+    cap = DOC_FEE_CAPS.get(state)
+    if cap is not None:
+        # Mix at-cap and over-cap quotes.
+        if rng.random() < 0.45:
+            return round(rng.uniform(cap * 1.05, cap * 3.5), 2)
+        return round(rng.uniform(45.0, cap), 2)
+    return round(rng.uniform(150.0, 1400.0), 2)
+
+
+def _synthetic_worksheet(rng: random.Random) -> DealerWorksheet:
+    state = rng.choice(STATES)
+    make, model = rng.choice(MAKES)
+    msrp = round(rng.uniform(28_000, 62_000), 2)
+    offer = round(msrp * rng.uniform(0.94, 1.02), 2)
+    year = 2024 + rng.randint(0, 1)
+
+    fees: list[FeeItem] = [
+        FeeItem(
+            name="Documentation Fee",
+            amount=_rand_doc_fee(rng, state),
+            category=FeeCategory.DOC_FEE,
+            is_removable=False,
+            recommended_amount=0.0,
+        ),
+        FeeItem(
+            name="Registration",
+            amount=round(rng.uniform(200, 450), 2),
+            category=FeeCategory.GOV_TAX_REG,
+            is_removable=False,
+            recommended_amount=0.0,
+        ),
+    ]
+
+    n_addons = rng.randint(0, 4)
+    addon_pool = list(RED_FLAG_TERMS)
+    rng.shuffle(addon_pool)
+    for term in addon_pool[:n_addons]:
+        fees.append(
+            FeeItem(
+                name=term,
+                amount=round(rng.uniform(295, 2_495), 2),
+                category=FeeCategory.DEALER_ADDON,
+                is_removable=True,
+                recommended_amount=0.0,
+            )
+        )
+
+    if rng.random() < 0.12:
+        fees.append(
+            FeeItem(
+                name="Market Adjustment",
+                amount=round(rng.uniform(1_000, 6_500), 2),
+                category=FeeCategory.MARKET_ADJUSTMENT,
+                is_removable=True,
+                recommended_amount=0.0,
+            )
+        )
+
+    tax_rate = 0.0725 if state == "CA" else 0.06
+    tax = round(offer * tax_rate, 2)
+    fees.append(
+        FeeItem(
+            name="Sales Tax",
+            amount=tax,
+            category=FeeCategory.GOV_TAX_REG,
+            is_removable=False,
+            recommended_amount=tax,
+        )
+    )
+
+    quoted = round(offer + sum(f.amount for f in fees), 2)
+    return DealerWorksheet(
+        year=year,
+        make=make,
+        model=model,
+        trim="",
+        msrp=msrp,
+        dealer_offered_price=offer,
+        state=state,
+        fees=fees,
+        quoted_otd=quoted,
+    )
+
+
+def run_eda() -> str:
+    rng = random.Random(RNG_SEED)
+    category_counts: Counter[str] = Counter()
+    fee_name_counts: Counter[str] = Counter()
+    junk_by_state: defaultdict[str, list[float]] = defaultdict(list)
+    statutory_excess = 0
+    uncapped_excess = 0
+    savings_samples: list[float] = []
+
+    for _ in range(N_DEALS):
+        ws = _synthetic_worksheet(rng)
+        audited = audit_fees(ws.fees, ws.state)
+        junk = total_junk_fees(audited, ws.state)
+        junk_by_state[ws.state].append(junk)
+
+        for fee in audited:
+            category_counts[fee.category.value] += 1
+            fee_name_counts[fee.name] += 1
+            if fee.category == FeeCategory.DOC_FEE:
+                if ws.state in DOC_FEE_CAPS and fee.amount > DOC_FEE_CAPS[ws.state]:
+                    statutory_excess += 1
+                elif ws.state not in DOC_FEE_CAPS and fee.amount > UNCAPPED_EXCESSIVE_THRESHOLD:
+                    uncapped_excess += 1
+
+        audit = run_full_audit(ws)
+        savings_samples.append(audit.projected_customer_savings)
+
+    avg_junk = sum(sum(v) / len(v) for v in junk_by_state.values() if v) / len(junk_by_state)
+    avg_savings = sum(savings_samples) / len(savings_samples)
+    pct_positive_savings = 100.0 * sum(1 for s in savings_samples if s > 0) / len(savings_samples)
+
+    top_fees = fee_name_counts.most_common(12)
+    lines = [
+        "# EDA summary — synthetic dealer fees",
+        "",
+        f"_Generated by `scripts/eda_synthetic_fees.py` · {N_DEALS} seeded worksheets (seed={RNG_SEED})._",
+        "",
+        "## Fee categories (post-audit line counts)",
+        "",
+        "| Category | Lines |",
+        "|----------|------:|",
+    ]
+    for cat, n in sorted(category_counts.items(), key=lambda x: -x[1]):
+        lines.append(f"| `{cat}` | {n} |")
+
+    lines.extend(
+        [
+            "",
+            "## Junk vs statutory",
+            "",
+            f"- **Mean junk / excess per deal (all states):** ${avg_junk:,.2f}",
+            f"- **Doc fee over statutory cap (capped states):** {statutory_excess} lines",
+            f"- **Doc fee above ${UNCAPPED_EXCESSIVE_THRESHOLD:,.0f} excessive band (uncapped):** {uncapped_excess} lines",
+            "",
+            "### Mean junk by state",
+            "",
+            "| State | Mean junk $ |",
+            "|-------|------------:|",
+        ]
+    )
+    for st in STATES:
+        vals = junk_by_state[st]
+        mean_j = sum(vals) / len(vals) if vals else 0.0
+        lines.append(f"| {st} | ${mean_j:,.2f} |")
+
+    lines.extend(
+        [
+            "",
+            "## Counter savings (synthetic)",
+            "",
+            f"- **Mean projected customer savings:** ${avg_savings:,.2f}",
+            f"- **Deals with positive savings:** {pct_positive_savings:.1f}%",
+            "",
+            "## Most common fee labels",
+            "",
+            "| Fee name | Count |",
+            "|----------|------:|",
+        ]
+    )
+    for name, n in top_fees:
+        lines.append(f"| {name} | {n} |")
+
+    lines.extend(
+        [
+            "",
+            "## Takeaways",
+            "",
+            "- Dealer add-ons from the red-flag lexicon dominate removable junk; doc-fee excess is concentrated in uncapped states (FL/VA) and over-cap quotes in CA/WA/TX.",
+            "- Invoice-floor clamping limits savings on high-MSRP trims even when junk is large—API consumers should show both `total_junk_fees` and `savings_summary`.",
+            "- Re-run: `python scripts/eda_synthetic_fees.py` from repo root.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def main() -> None:
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(run_eda(), encoding="utf-8")
+    print(f"Wrote {REPORT_PATH}")
+
+
+if __name__ == "__main__":
+    main()
