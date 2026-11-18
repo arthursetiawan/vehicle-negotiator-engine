@@ -130,10 +130,32 @@ def parse_text_blob(text: str, state_hint: Optional[str] = None) -> DealerWorksh
     msrp = float(msrp_match.group(1).replace(",", "")) if msrp_match else 40000.0
     offer = float(offer_match.group(1).replace(",", "")) if offer_match else msrp * 0.96
 
+    _SKIP_FEE_NAMES = {
+        "msrp",
+        "sale",
+        "selling",
+        "dealer",
+        "offer",
+        "offered",
+        "price",
+        "sale price",
+        "selling price",
+        "dealer price",
+        "otd",
+        "out the door",
+        "out-the-door",
+    }
+
     fees: list[FeeItem] = []
     for match in _FEE_LINE.finditer(text):
         name = match.group("name").strip(" -:=")
-        if name.lower() in {"msrp", "sale", "selling", "dealer", "offer", "offered", "price"}:
+        name_key = name.lower()
+        if name_key in _SKIP_FEE_NAMES or any(
+            name_key.startswith(prefix)
+            for prefix in ("sale ", "selling ", "dealer offered", "msrp")
+        ):
+            continue
+        if "otd" in name_key or "out" in name_key and "door" in name_key:
             continue
         amount = float(match.group("amt").replace(",", ""))
         category = FeeCategory.DEALER_ADDON

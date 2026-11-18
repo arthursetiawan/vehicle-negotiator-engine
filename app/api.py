@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.schemas import AuditRequest, NegotiationAudit, ParseRequest, DealerWorksheet
-from core.guardrail_clamper import run_full_audit
+from core.pipeline import run_negotiation_pipeline, run_negotiation_pipeline_from_raw
 from core.parser import ParserUnavailableError, parse_worksheet
 
 app = FastAPI(
@@ -31,7 +31,7 @@ def health() -> dict[str, str]:
 @app.post("/audit", response_model=NegotiationAudit)
 def audit(request: AuditRequest) -> NegotiationAudit:
     """Run the full fee audit + clamped counter + script pipeline."""
-    return run_full_audit(
+    return run_negotiation_pipeline(
         request.worksheet,
         aggression_discount=request.aggression_discount,
         vehicle_segment=request.vehicle_segment,
@@ -54,5 +54,14 @@ def parse(request: ParseRequest) -> DealerWorksheet:
 
 @app.post("/parse-and-audit", response_model=NegotiationAudit)
 def parse_and_audit(request: ParseRequest) -> NegotiationAudit:
-    worksheet = parse(request)
-    return run_full_audit(worksheet)
+    try:
+        return run_negotiation_pipeline_from_raw(
+            image_base64=request.image_base64,
+            text_blob=request.text_blob,
+            state_hint=request.state_hint,
+            allow_stub=True,
+            aggression_discount=request.aggression_discount,
+            vehicle_segment=request.vehicle_segment,
+        )
+    except ParserUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc

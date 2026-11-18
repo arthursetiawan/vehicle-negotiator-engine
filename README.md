@@ -4,6 +4,23 @@
 
 Ingest dirty dealer worksheets, fuzzy-classify junk fees vs mandatory government fees, clamp counter-offers to an estimated invoice/holdback floor, and emit an anti-deflection remote-purchase script.
 
+---
+
+## Charter
+
+| | |
+|---|---|
+| **Business idea** | Help buyers audit dealer worksheets on **synthetic/open data**: strip junk fees, respect statutory doc-fee caps, and never counter below an estimated invoice floor. |
+| **North star** | Production-shaped **FastAPI** (`POST /audit`, `POST /parse-and-audit`) with **pytest** spec cases recruiters can run in one command. |
+| **Primary demo (UX)** | [YourNextCar mock](https://arthursetiawan.github.io/demos/yournextcar/) on Arthur’s portfolio — static UX today; see [docs/demo-api-integration.md](docs/demo-api-integration.md) to call this API later. |
+| **Core loop** | `parser` → `fee_auditor` → `guardrail_clamper` (+ scripts), orchestrated in `core/pipeline.py`. |
+| **Non-goals** | Live dealer integrations, PII/OCR on real customer deals, guaranteed statutory accuracy in all jurisdictions, pretending the GH Pages mock is already wired to prod. |
+| **Stack (defensible)** | Python 3.11+, FastAPI, Pydantic v2, rapidfuzz; optional Gemini multimodal parse when `GEMINI_API_KEY` is set. |
+
+**Program context:** Part of Arthur’s public automotive + marketplace ML portfolio ([repo program registry](https://github.com/arthursetiawan/arthursetiawan.github.io) in the portfolio Project).
+
+---
+
 ## Layout
 
 ```text
@@ -14,15 +31,20 @@ core/
   elasticity.py          # invoice / holdback / acceptance score
   guardrail_clamper.py   # clamped OTD counter math
   script_generator.py    # anti-deflection email + tactical plan
+  pipeline.py            # canonical parse → audit → clamp entry points
 app/
   schemas.py             # Pydantic v2 domain models
   api.py                 # FastAPI (/health, /audit, /parse, /parse-and-audit)
 web/
   streamlit_app.py       # minimal audit portal
+docs/
+  demo-api-integration.md  # how YourNextCar demo can call the API
 tests/
   test_fee_auditor.py
   test_guardrails.py
   test_audit.py          # spec verification cases
+  test_pipeline.py       # end-to-end loop
+  test_api.py            # FastAPI smoke tests
 ```
 
 ## Setup
@@ -57,7 +79,11 @@ uvicorn app.api:app --reload --port 8000
 - `GET /health`
 - `POST /audit` — body: `{ "worksheet": { ... }, "aggression_discount": 0.03, "vehicle_segment": "mainstream" }`
 - `POST /parse` — body: `{ "text_blob": "...", "state_hint": "CA" }` (or `image_base64` with Gemini key)
-- `POST /parse-and-audit`
+- `POST /parse-and-audit` — same body as `/parse` plus optional `aggression_discount` / `vehicle_segment`
+
+### Wire the portfolio demo (later)
+
+See **[docs/demo-api-integration.md](docs/demo-api-integration.md)** for `fetch` examples, field mapping into the YourNextCar UI, and deploy notes (API host vs static GH Pages).
 
 ## Run Streamlit
 

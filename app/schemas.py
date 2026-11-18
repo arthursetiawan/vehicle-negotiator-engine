@@ -88,3 +88,13 @@ class ParseRequest(BaseModel):
     image_base64: Optional[str] = None
     text_blob: Optional[str] = None
     state_hint: Optional[str] = None
+    aggression_discount: float = Field(
+        0.03,
+        ge=0.0,
+        le=0.15,
+        description="Passed through to /parse-and-audit clamp math.",
+    )
+    vehicle_segment: Optional[str] = Field(
+        None,
+        description="Invoice segment override for /parse-and-audit.",
+    )
