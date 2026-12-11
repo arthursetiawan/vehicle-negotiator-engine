@@ -1,0 +1,37 @@
+{
+  "worksheet": {
+    "year": 2025,
+    "make": "Subaru",
+    "model": "Outback",
+    "trim": "Premium",
+    "msrp": 38000.0,
+    "dealer_offered_price": 37200.0,
+    "state": "WA",
+    "fees": [
+      {
+        "name": "Documentation Fee",
+        "amount": 200.0,
+        "category": "DOC_FEE",
+        "is_removable": false,
+        "recommended_amount": 200.0
+      },
+      {
+        "name": "Registration",
+        "amount": 320.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 320.0
+      },
+      {
+        "name": "Sales Tax",
+        "amount": 2418.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 2418.0
+      }
+    ],
+    "quoted_otd": 40138.0
+  },
+  "aggression_discount": 0.02,
+  "vehicle_segment": "mainstream"
+}

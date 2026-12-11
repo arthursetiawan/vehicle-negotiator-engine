@@ -1,0 +1,44 @@
+{
+  "worksheet": {
+    "year": 2025,
+    "make": "Ford",
+    "model": "F-150",
+    "trim": "XLT",
+    "msrp": 52000.0,
+    "dealer_offered_price": 50500.0,
+    "state": "TX",
+    "fees": [
+      {
+        "name": "Documentation Fee",
+        "amount": 325.0,
+        "category": "DOC_FEE",
+        "is_removable": false,
+        "recommended_amount": 325.0
+      },
+      {
+        "name": "Tire & Wheel",
+        "amount": 1295.0,
+        "category": "DEALER_ADDON",
+        "is_removable": true,
+        "recommended_amount": 1295.0
+      },
+      {
+        "name": "Registration",
+        "amount": 280.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 280.0
+      },
+      {
+        "name": "Sales Tax",
+        "amount": 3420.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 3420.0
+      }
+    ],
+    "quoted_otd": 56200.0
+  },
+  "aggression_discount": 0.03,
+  "vehicle_segment": "truck"
+}

@@ -31,6 +31,17 @@ Buyers overpay opaque **junk fees** on dealer worksheets. This engine:
 
 On the canonical CA Camry fixture, the API typically surfaces **~$2,890** in junk fees and a positive **`projected_customer_savings`** vs quoted OTD (run `pytest -q` or `POST /parse-and-audit` locally). Figures are **synthetic**; see [data/README.md](data/README.md).
 
+## Portfolio demo ↔ API contract (iter 3)
+
+| Surface | URL / artifact | Contract |
+|---------|----------------|----------|
+| **UX mock** | [demos/yournextcar/](https://arthursetiawan.github.io/demos/yournextcar/) on Arthur’s GitHub Pages | Static shopper UI today—no API calls in-page |
+| **This engine** | `POST /audit`, `POST /parse-and-audit` | `NegotiationAudit` JSON ([schemas](app/schemas.py)); map `savings_summary` → hero blurb |
+| **Fixture pack** | [data/fixtures/](data/fixtures/) | Same JSON bodies CI smokes in [audit-smoke.yml](.github/workflows/audit-smoke.yml) |
+| **Integration guide** | [docs/demo-api-integration.md](docs/demo-api-integration.md) | `fetch` examples, field mapping, deploy notes |
+
+Recruiters: `pytest -q tests/test_fixture_audit_smoke.py` or `python scripts/smoke_audit_fixtures.py` replays the fixed cases without starting uvicorn.
+
 ---
 
 ## Layout
@@ -54,6 +65,7 @@ docs/
   demo-api-integration.md  # how YourNextCar demo can call the API
 data/
   README.md                # synthetic schema + EDA command
+  fixtures/                # committed POST /audit JSON + manifest (CI smoke)
 scripts/
   eda_synthetic_fees.py    # fee distribution EDA → reports/
 reports/

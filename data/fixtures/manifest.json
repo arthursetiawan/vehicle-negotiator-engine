@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "file": "ca_camry_doc_over_cap.json",
+      "description": "CA Camry \u2014 $249 doc fee triggers cap trim",
+      "expected": {
+        "min_junk_fees": 3054.0,
+        "max_junk_fees": 3054.0,
+        "min_target_counter_otd": 41440.95,
+        "max_target_counter_otd": 41440.95,
+        "min_projected_savings": 5499.3,
+        "max_projected_savings": 5499.3,
+        "savings_summary_contains": [
+          "synthetic",
+          "Illustrative"
+        ]
+      }
+    },
+    {
+      "file": "ca_camry_worksheet.json",
+      "description": "Canonical CA Camry \u2014 ceramic + nitrogen junk (YourNextCar demo alignment)",
+      "expected": {
+        "min_junk_fees": 2890.0,
+        "max_junk_fees": 2890.0,
+        "min_target_counter_otd": 41440.95,
+        "max_target_counter_otd": 41440.95,
+        "min_projected_savings": 5335.3,
+        "max_projected_savings": 5335.3,
+        "savings_summary_contains": [
+          "synthetic",
+          "Illustrative"
+        ]
+      }
+    },
+    {
+      "file": "fl_accord_junk_heavy.json",
+      "description": "FL Accord \u2014 market adjustment + excessive doc fee",
+      "expected": {
+        "min_junk_fees": 8186.0,
+        "max_junk_fees": 8186.0,
+        "min_target_counter_otd": 49790.0,
+        "max_target_counter_otd": 49790.0,
+        "min_projected_savings": 8210.0,
+        "max_projected_savings": 8210.0,
+        "savings_summary_contains": [
+          "synthetic",
+          "Illustrative"
+        ]
+      }
+    },
+    {
+      "file": "tx_f150_doc_excess.json",
+      "description": "TX truck \u2014 doc over $150 cap + wheel package",
+      "expected": {
+        "min_junk_fees": 1470.0,
+        "max_junk_fees": 1470.0,
+        "min_target_counter_otd": 52476.56,
+        "max_target_counter_otd": 52476.56,
+        "min_projected_savings": 3723.44,
+        "max_projected_savings": 3723.44,
+        "savings_summary_contains": [
+          "synthetic",
+          "Illustrative"
+        ]
+      }
+    },
+    {
+      "file": "wa_outback_clean.json",
+      "description": "WA Subaru \u2014 statutory doc only, minimal junk",
+      "expected": {
+        "min_junk_fees": 0.0,
+        "max_junk_fees": 0.0,
+        "min_target_counter_otd": 39345.64,
+        "max_target_counter_otd": 39345.64,
+        "min_projected_savings": 792.36,
+        "max_projected_savings": 792.36,
+        "savings_summary_contains": [
+          "synthetic",
+          "Illustrative"
+        ]
+      }
+    }
+  ]
+}

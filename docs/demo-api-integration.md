@@ -52,10 +52,10 @@ When the demo already has JSON line items (fixture mode):
 ```bash
 curl -s -X POST http://127.0.0.1:8000/audit \
   -H 'Content-Type: application/json' \
-  -d @fixtures/ca_camry_worksheet.json
+  -d @data/fixtures/ca_camry_worksheet.json
 ```
 
-Body shape matches `AuditRequest`: `{ "worksheet": { ... }, "aggression_discount": 0.03 }`.
+Body shape matches `AuditRequest`: `{ "worksheet": { ... }, "aggression_discount": 0.03 }`. The full pack lives under [data/fixtures/README.md](../data/fixtures/README.md).
 
 ## Deploy options (pick one)
 

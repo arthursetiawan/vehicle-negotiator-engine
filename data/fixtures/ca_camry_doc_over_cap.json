@@ -1,0 +1,51 @@
+{
+  "worksheet": {
+    "year": 2025,
+    "make": "Toyota",
+    "model": "Camry",
+    "trim": "SE",
+    "msrp": 42000.0,
+    "dealer_offered_price": 40500.0,
+    "state": "CA",
+    "fees": [
+      {
+        "name": "Documentation Fee",
+        "amount": 249.0,
+        "category": "DOC_FEE",
+        "is_removable": false,
+        "recommended_amount": 249.0
+      },
+      {
+        "name": "Ceramic Coating",
+        "amount": 1995.0,
+        "category": "DEALER_ADDON",
+        "is_removable": true,
+        "recommended_amount": 1995.0
+      },
+      {
+        "name": "Nitrogen/Etch",
+        "amount": 895.0,
+        "category": "DEALER_ADDON",
+        "is_removable": true,
+        "recommended_amount": 895.0
+      },
+      {
+        "name": "Registration",
+        "amount": 365.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 365.0
+      },
+      {
+        "name": "Sales Tax",
+        "amount": 2936.25,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 2936.25
+      }
+    ],
+    "quoted_otd": 46940.25
+  },
+  "aggression_discount": 0.03,
+  "vehicle_segment": "mainstream"
+}

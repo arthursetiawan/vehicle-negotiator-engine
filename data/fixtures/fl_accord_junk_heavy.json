@@ -1,0 +1,58 @@
+{
+  "worksheet": {
+    "year": 2025,
+    "make": "Honda",
+    "model": "Accord",
+    "trim": "EX-L",
+    "msrp": 50000.0,
+    "dealer_offered_price": 48000.0,
+    "state": "FL",
+    "fees": [
+      {
+        "name": "Ceramic Coating",
+        "amount": 1995.0,
+        "category": "DEALER_ADDON",
+        "is_removable": true,
+        "recommended_amount": 1995.0
+      },
+      {
+        "name": "Nitrogen/Etch",
+        "amount": 895.0,
+        "category": "DEALER_ADDON",
+        "is_removable": true,
+        "recommended_amount": 895.0
+      },
+      {
+        "name": "Market Adjustment",
+        "amount": 4500.0,
+        "category": "MARKET_ADJUSTMENT",
+        "is_removable": true,
+        "recommended_amount": 4500.0
+      },
+      {
+        "name": "Documentation Fee",
+        "amount": 1195.0,
+        "category": "DOC_FEE",
+        "is_removable": false,
+        "recommended_amount": 1195.0
+      },
+      {
+        "name": "Registration",
+        "amount": 365.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 365.0
+      },
+      {
+        "name": "Sales Tax",
+        "amount": 2880.0,
+        "category": "GOV_TAX_REG",
+        "is_removable": false,
+        "recommended_amount": 2880.0
+      }
+    ],
+    "quoted_otd": 58000.0
+  },
+  "aggression_discount": 0.03,
+  "vehicle_segment": "mainstream"
+}

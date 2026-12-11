@@ -6,6 +6,7 @@ All training, EDA, and portfolio demos use **generated worksheets only**—no cu
 
 | Artifact | Purpose |
 |----------|---------|
+| `fixtures/*.json` | **Iter 3** synthetic worksheets + `manifest.json` for `/audit` CI smoke |
 | (generated at EDA time) | Fee rows embedded in `scripts/eda_synthetic_fees.py` |
 | `reports/eda_summary.md` | Human-readable EDA output (committed after running the script) |
 | `core/parser.py` | `mock_worksheet_from_fixture()` for tests and Streamlit |
